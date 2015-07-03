@@ -10,17 +10,17 @@ There are three phases:
 
 ### Phase 1 - Sharding ###
 
-All input files are read (in parallel if multiple files) and each line is written to a file based on the first byte of the line.
+All input files are read (in parallel if multiple or large files) and each line is written to a file based on the first byte of the line.
 
 Any files which are larger than `--max-sort-size` are split again on the 2nd byte. And so on until all files are less than `--max-sort-size`.
 
-### Phase 2 - Sorting ###
+### Phase 2 - Sorting and De-Duplication ###
 
-Sorting is the major computational part of this process. Each sharded file is read in sorted order and the lines themselve are sorted. Files are sorted in parallel based on the number of workers.
+Sorting is the major computational part of this process. Each sharded file is read in sorted order and the lines themselves are sorted. Files are sorted in parallel based on the number of workers, then duplicates are removed.
 
-### Phase 3 - Deduplication ###
+### Phase 3 - Write ###
 
-As the final sorted results are written to the output file, duplicates are removed (unless duplicates are left).
+As the final sorted results are written to the output file in sorted order.
 
 
 ## Memory Usage ##
@@ -31,11 +31,13 @@ If you are curious how much memory your merge will need, add the `--debug` optio
 
 The out of the box defaults should be OK if you have 2GB of available physical RAM (if you have a 4GB machine, this should be fine).
 
-The two options which most influence memory usage are `--max-sort-size` and `--workers`. 
+The two options which most influence memory usage are `--max-sort-size` and `--sort-workers`. 
 
-The `--max-sort-size` buffer size is allocated 3 times over when sorting for various purposes. Reducing (or increasing) it has a substantial impact on memory usage.
+The `--max-sort-size` buffer size is allocated 4 times over when sorting for various purposes. Reducing (or increasing) it has a substantial impact on memory usage. The default is 64MB which provides good performance without eating too much memory. If you have lots of RAM, consider increasing this.
 
-Every worker thread must allocate every buffer. So memory usage is multiplied by the number of workers.
+Every sort worker thread must allocate every buffer. So memory usage is multiplied by the number of workers. If you're running short of memory, reduce your workers.
+
+.NET is a garbage collected language, at it, by nature, will allocate more memory than it needs as well as not releasing it until well after its done with it. This will show up as memory spikes during the sorting phase (often a gigabyte or more). The garbage collection process happens automatically, when the system thinks it needs to. You can force garbage collection after each split or sort using the `--aggressive-memory-collection` option. This should smooth out the spikes, but it does not reduce overall memory requirements.
 
 ## Command Line Arguments ##
 
@@ -50,7 +52,7 @@ All command line options are listed below.
 
 * `-t` `--temp-folder` - Folder to use for writing temporary files
     * Default: `%TEMP%\MassiveSort\<PID>`
-	* Putting the temp files on a different disk to your final output can improve IO performance
+	* Putting the temp files on a different disk to your final output can significantly improve IO performance. SSDs are fantastic.
 * `--leave-duplicates` - Leave duplicates in the output file
     * Default: remove duplicates
 * `--save-duplicates` - Save duplicates to a separate .duplicates file.
@@ -71,7 +73,7 @@ All command line options are listed below.
 	
 * `--max-sort-size` - Largest chunk of files to sort as a group
     * Default: 64MB
-	* This is the major contributor to memory usage, decrease this if you are running short of phyiscal ram
+	* This is the major contributor to memory usage, decrease this if you are running short of physical ram
 * `--sort-algorithm` - Sort agorithm to use, options:
     * `DefaultArray`: Array.Sort()
     * `LinqOrderBy`: Enumerable.OrderBy()
@@ -79,12 +81,21 @@ All command line options are listed below.
 	
 ### Worker / Thread Options ###
 
-* `-w` `--workers` - Number of worker threads
+* `--split-workers` - Number of worker threads used when splitting files
     * Default: number of physical cores in your PC
+* `--sort-workers` - Number of worker threads used when sorting files
 	* Major contributor to memory usage, decrease this is you are running short of physical ram
 * `--io-workers` - Number of worker threads for IO intensive operations
     * Default: 8 workers
 	* This has minimal memory impact, SSD users may wish to increase this to 32
+
+### Large File Options ###
+
+* `--large-threshold` - Files greater than this are considered large. 
+    * One or two very large files can cause a bottle neck in the splitting phase. Any file larger than this value will be processed in parts in parallel.
+    * Default: 1GB
+* `--large-chunk` - Large files are processed in chunks this big.
+    * Default: 256MB
 
 ### Buffers and Memory Options ###
 
