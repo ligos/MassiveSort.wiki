@@ -41,6 +41,19 @@ Every sort worker thread must allocate every buffer. So memory usage is multipli
 
 .NET is a garbage collected language, at it, by nature, will allocate more memory than it needs as well as not releasing it until well after its done with it. This will show up as continuous memory growth during the sorting phase (often several gigabytes) followed by a sudden cliff as the garbage collector reclaims lots of memory. The garbage collection process happens automatically, when the system thinks it needs to (and the system is actually quite smart). You can force garbage collection after each split or sort using the `--aggressive-memory-collection` option. This should keep peak memory usage down, but it does not reduce overall memory requirements and can actually lengthen the sorting process due to unneeded garbage collections.
 
+## Performance ##
+
+MassiveSort is designed to be fast. The author uses a set of word lists totalling about 22GB for serious performance testing (the *large* merge test set). 
+
+In terms of performance, the most important thing is IO speed. Having your input and output locations on separate disks will improve things. Using a temporary location on an SSD will improve things (in fact, running everything off an SSD works wonders). Using disk arrays over single disks helps too.
+
+Benchmarks for the *large* merge test set:
+
+...
+
+
+
+
 ## Command Line Arguments ##
 
 All command line options are listed below.
