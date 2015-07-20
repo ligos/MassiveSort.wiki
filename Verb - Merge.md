@@ -2,15 +2,17 @@
 
 Merges one or more text files into a single file. Lines are sorted and duplicates are removed.
 
+This action is designed to be as fast as possible, see *performance* below for more information.
+
 ## Algorithm ##
 
 The basic algorithm for sorting is a merge sort by an initial chunk or shard, which is buffered to disk. Buffering to disk assumes more data than available memory, so this won't be as fast as a direct sort for small files (but, small files are sorted quickly anyway).
 
 There are three phases:
 
-### Phase 1 - Sharding ###
+### Phase 1 - Sharding / Splitting ###
 
-All input files are read (in parallel if multiple or large files) and each line is written to a file based on the first byte of the line.
+All input files are read (in parallel if multiple or large files) and each line is written to a file based on the first byte of the line. That is, the input lines are split up into files based on how the lines start.
 
 Any files which are larger than `--max-sort-size` are split again on the 2nd byte. And so on until all files are less than `--max-sort-size`.
 
@@ -37,7 +39,7 @@ The `--max-sort-size` buffer size is allocated 4 times over when sorting for var
 
 Every sort worker thread must allocate every buffer. So memory usage is multiplied by the number of workers. If you're running short of memory, reduce your workers.
 
-.NET is a garbage collected language, at it, by nature, will allocate more memory than it needs as well as not releasing it until well after its done with it. This will show up as memory spikes during the sorting phase (often a gigabyte or more). The garbage collection process happens automatically, when the system thinks it needs to. You can force garbage collection after each split or sort using the `--aggressive-memory-collection` option. This should smooth out the spikes, but it does not reduce overall memory requirements.
+.NET is a garbage collected language, at it, by nature, will allocate more memory than it needs as well as not releasing it until well after its done with it. This will show up as continuous memory growth during the sorting phase (often several gigabytes) followed by a sudden cliff as the garbage collector reclaims lots of memory. The garbage collection process happens automatically, when the system thinks it needs to (and the system is actually quite smart). You can force garbage collection after each split or sort using the `--aggressive-memory-collection` option. This should keep peak memory usage down, but it does not reduce overall memory requirements and can actually lengthen the sorting process due to unneeded garbage collections.
 
 ## Command Line Arguments ##
 
