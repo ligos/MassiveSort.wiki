@@ -45,7 +45,7 @@ Every sort worker thread must allocate every buffer. So memory usage is multipli
 
 MassiveSort is designed to be fast. How fast?
 
-22GB of files can be merged and sorted in **5.5 minutes** on high end hardware! Or *half an hour* on a more modest machine. More benchmarks are below.
+22GB of files can be merged and sorted in **5.5 minutes** on high end hardware! Or **half an hour** on a more modest machine. More benchmarks are below.
 
 ![Procexp graph - annotated.PNG](https://bitbucket.org/repo/A99zxk/images/653096451-Procexp%20graph%20-%20annotated.PNG)
 
