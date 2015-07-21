@@ -49,9 +49,15 @@ MassiveSort is designed to be fast. How fast?
 
 ![Procexp graph - annotated.PNG](https://bitbucket.org/repo/A99zxk/images/653096451-Procexp%20graph%20-%20annotated.PNG)
 
+Yes, that really is 26GB of allocated memory and 2G bytes of IO (probably mostly from disk cache)!
+
+MassiveSort runs in parallel on as many CPUs as you have. Almost all operations are run in parallel, and a high CPU usage across many cores are observed (see the graph above).
+
 ### How To Make It Go Faster ###
 
 In terms of performance, the most important thing is IO speed. Having your input and output locations on separate disks will improve things. Using a temporary location on an SSD will improve things (in fact, running everything off an SSD works wonders). Using disk arrays over single disks helps too.
+
+More CPUs do not help unless you can keep them fed with data from your disks. Seriously, adding more and faster disks (or better yet, SSDs) is the best way to improve performance.
 
 If you have enough RAM, increasing the `--max-sort-size` will improve performance as it means less splitting needs to be done. You can also tweak the various file buffers, although they yield much smaller gains.
 
