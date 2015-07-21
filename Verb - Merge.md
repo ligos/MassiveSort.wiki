@@ -31,15 +31,15 @@ Sorting, by nature, will use all the memory you can throw at it. Sorting gigabyt
 
 If you are curious how much memory your merge will need, add the `--debug` option and a memory usage estimate will be shown. And, you can use task manager, [Process Explorer](https://technet.microsoft.com/en-us/sysinternals/bb896653), [VMMap](https://technet.microsoft.com/en-us/sysinternals/dd535533) or [PerfView](https://www.microsoft.com/en-au/download/details.aspx?id=28567) to see the gruesome details.
 
-The out of the box defaults should be OK if you have 2GB of available physical RAM (if you have a 4GB machine, this should be fine).
+The out of the box defaults should be OK if you have 2GB of available physical RAM (a 4GB machine should be fine) and up to 4 CPU cores.
 
 The two options which most influence memory usage are `--max-sort-size` and `--sort-workers`. 
 
-The `--max-sort-size` buffer size is allocated 4 times over when sorting for various purposes. Reducing (or increasing) it has a substantial impact on memory usage. The default is 64MB which provides good performance without eating too much memory. If you have lots of RAM, consider increasing this.
+The `--max-sort-size` buffer size is allocated 4 times over when sorting for various purposes. Reducing (or increasing) it has a substantial impact on memory usage. The default is 64MB which provides good performance without eating too much memory. If you have lots of RAM, consider increasing this. If you are running short of physical RAM, consider reducing it.
 
 Every sort worker thread must allocate every buffer. So memory usage is multiplied by the number of workers. If you're running short of memory, reduce your workers.
 
-.NET is a garbage collected language, at it, by nature, will allocate more memory than it needs as well as not releasing it until well after its done with it. This will show up as continuous memory growth during the sorting phase (often several gigabytes) followed by a sudden cliff as the garbage collector reclaims lots of memory. The garbage collection process happens automatically, when the system thinks it needs to (and the system is actually quite smart). You can force garbage collection after each split or sort using the `--aggressive-memory-collection` option. This should keep peak memory usage down, but it does not reduce overall memory requirements and can actually lengthen the sorting process due to unneeded garbage collections.
+.NET is a garbage collected language, at it, by nature, will allocate more memory than it needs as well as not releasing it until well after its done with it. This will show up as continuous memory growth during the sorting phase (often several gigabytes) followed by a sudden cliff as the garbage collector reclaims lots of memory. The garbage collection process happens automatically, when the system thinks it needs to (and the system is actually quite smart). You can force garbage collection after each split or sort using the `--aggressive-memory-collection` option. This should keep peak memory usage down, but it does not reduce overall memory requirements and can actually lengthen the sorting process (because the process must stop while garbage collation happens).
 
 ## Performance ##
 
@@ -49,7 +49,7 @@ MassiveSort is designed to be fast. How fast?
 
 ![Procexp graph - annotated.PNG](https://bitbucket.org/repo/A99zxk/images/653096451-Procexp%20graph%20-%20annotated.PNG)
 
-Yes, that really is 26GB of allocated memory and 2G bytes of IO (probably mostly from disk cache)!
+Yes, that really is 26GB of allocated memory and 2G bytes of IO (probably mostly from disk cache)! You can't see from the graph, but its a 16 core machine as well.
 
 MassiveSort runs in parallel on as many CPUs as you have. Almost all operations are run in parallel, and a high CPU usage across many cores are observed (see the graph above).
 
@@ -65,18 +65,18 @@ If you have enough RAM, increasing the `--max-sort-size` will improve performanc
 For serious performance testing, a set of word lists totalling about 22GB is used (the *large* merge test set). 
 Benchmarks for the *large* merge test set:
 
-* Azure D14 VM (Xeon E5-2660 2.2GHz, 2 sockets, 16 cores, 112GB RAM, all working on local SSD)
+* Azure D14 VM (Xeon E5-2660 2.2GHz, 2 sockets, 16 cores, 112GB RAM, all working on local SSD, --max-sort-size 256MB)
     * Total run time: **5.40 min**
     * Split time: **170.47 sec** 
     * Sort time: **153.06 sec**
 
-* Home Server (Phenom II X4 925 2.80GHz, 4 cores, 12GB RAM, reading from USB3 disk, temp and target on 4 disk SATA mirrored Storage Spaces array)
+* Home Server (Phenom II X4 925 2.80GHz, 4 cores, 12GB RAM, reading from USB3 disk, temp and target on 4 disk SATA mirrored Storage Spaces array, --max-sort-size 128MB)
     * Total run time: **29.51 min**
     * Split time: **21.21 min** 
     * Sort time: **8.21 min**
 
 
-* Acer Aspire 4820TG laptop (Core i5 M460 2.53GHz, 2 cores, 6GB RAM, reading and writing to USB2 external disk, temp files on local SSD)
+* Acer Aspire 4820TG laptop (Core i5 M460 2.53GHz, 2 cores, 6GB RAM, reading and writing to USB2 external disk, temp files on local SSD, --max-sort-size 64MB)
     * Total run time: **43.66 min**
     * Split time: **26.06 min** 
     * Sort time: **17.64 min**
