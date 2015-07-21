@@ -43,15 +43,36 @@ Every sort worker thread must allocate every buffer. So memory usage is multipli
 
 ## Performance ##
 
-MassiveSort is designed to be fast. The author uses a set of word lists totalling about 22GB for serious performance testing (the *large* merge test set). 
+MassiveSort is designed to be fast. How fast?
+
+22GB of files can be merged and sorted in **5.5 minutes** on high end hardware! Or *half an hour* on a more modest machine. More benchmarks are below.
+
+![Procexp graph - annotated.PNG](https://bitbucket.org/repo/A99zxk/images/653096451-Procexp%20graph%20-%20annotated.PNG)
+
+### How To Make It Go Faster ###
 
 In terms of performance, the most important thing is IO speed. Having your input and output locations on separate disks will improve things. Using a temporary location on an SSD will improve things (in fact, running everything off an SSD works wonders). Using disk arrays over single disks helps too.
 
+If you have enough RAM, increasing the `--max-sort-size` will improve performance as it means less splitting needs to be done. You can also tweak the various file buffers, although they yield much smaller gains.
+
+### Benchmarks ###
+For serious performance testing, a set of word lists totalling about 22GB is used (the *large* merge test set). 
 Benchmarks for the *large* merge test set:
 
-...
+* Azure D14 VM (Xeon E5-2660 2.2GHz, 2 sockets, 16 cores, 112GB RAM, all working on local SSD)
+  * Total run time: **5.40 min**
+  * Split time: **170.47 sec** 
+  * Sort time: **153.06 sec**
 
+* Home Server (Phenom II X4 925 2.80GHz, 4 cores, 12GB RAM, reading from USB3 disk, temp and target on 4 disk SATA mirrored Storage Spaces array)
+  * Total run time: **29.51 min**
+  * Split time: **21.21 min** 
+  * Sort time: **8.21 min**
 
+* Acer Aspire 4820TG laptop (Core i5 M460 2.53GHz, 2 cores, 6GB RAM, reading and writing to USB2 external disk, temp files on local SSD)
+  * Total run time: **43.66 min**
+  * Split time: **26.06 min** 
+  * Sort time: **17.64 min**
 
 
 ## Command Line Arguments ##
