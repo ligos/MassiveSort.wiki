@@ -75,6 +75,7 @@ Benchmarks for the *large* merge test set:
     * Split time: **26.06 min** 
     * Sort time: **17.64 min**
 
+Full console logs and stats are available for each benchmark in source code.
 
 ## Command Line Arguments ##
 
