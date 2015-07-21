@@ -128,7 +128,8 @@ All command line options are listed below.
 * `--split-workers` - Number of worker threads used when splitting files
     * Default: number of physical cores in your PC
 * `--sort-workers` - Number of worker threads used when sorting files
-	* Major contributor to memory usage, decrease this is you are running short of physical ram
+    * Major contributor to memory usage, decrease this is you are running short of physical ram
+    * Default: number of physical cores in your PC
 * `--io-workers` - Number of worker threads for IO intensive operations
     * Default: 8 workers
 	* This has minimal memory impact, SSD users may wish to increase this to 32
@@ -136,7 +137,7 @@ All command line options are listed below.
 ### Large File Options ###
 
 * `--large-threshold` - Files greater than this are considered large. 
-    * One or two very large files can cause a bottle neck in the splitting phase. Any file larger than this value will be processed in parts in parallel.
+    * One or two very large files can cause a bottle-neck in the splitting phase. Any file larger than this value will be processed in parts in parallel.
     * Default: 1GB
 * `--large-chunk` - Large files are processed in chunks this big.
     * Default: 256MB
@@ -152,7 +153,7 @@ All command line options are listed below.
 * `--output-file-buffer-size` - Buffer size for writing final output file
 	* Default: 256KB
 * `--max-outstanding-sorted-chunks` - Number of chunks to buffer in memory when writing
-    * Default: 10
+    * Default: 2
 	* Major contributor to memory usage if your CPU sorts faster than your disk can write
 * `--aggressive-memory-collection` - Does a full garbage collection after each file processed	
     * This does not reduce the amount of memory required (make buffer sizes or number of workers smaller for that). It helps keep excess memory usage minimal.
