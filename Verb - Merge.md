@@ -60,19 +60,20 @@ For serious performance testing, a set of word lists totalling about 22GB is use
 Benchmarks for the *large* merge test set:
 
 * Azure D14 VM (Xeon E5-2660 2.2GHz, 2 sockets, 16 cores, 112GB RAM, all working on local SSD)
-  * Total run time: **5.40 min**
-  * Split time: **170.47 sec** 
-  * Sort time: **153.06 sec**
+    * Total run time: **5.40 min**
+    * Split time: **170.47 sec** 
+    * Sort time: **153.06 sec**
 
 * Home Server (Phenom II X4 925 2.80GHz, 4 cores, 12GB RAM, reading from USB3 disk, temp and target on 4 disk SATA mirrored Storage Spaces array)
-  * Total run time: **29.51 min**
-  * Split time: **21.21 min** 
-  * Sort time: **8.21 min**
+    * Total run time: **29.51 min**
+    * Split time: **21.21 min** 
+    * Sort time: **8.21 min**
+
 
 * Acer Aspire 4820TG laptop (Core i5 M460 2.53GHz, 2 cores, 6GB RAM, reading and writing to USB2 external disk, temp files on local SSD)
-  * Total run time: **43.66 min**
-  * Split time: **26.06 min** 
-  * Sort time: **17.64 min**
+    * Total run time: **43.66 min**
+    * Split time: **26.06 min** 
+    * Sort time: **17.64 min**
 
 
 ## Command Line Arguments ##
