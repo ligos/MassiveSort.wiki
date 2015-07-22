@@ -83,7 +83,63 @@ Benchmarks for the *large* merge test set:
 
 Full console logs and stats are available for each benchmark in source code.
 
-## Command Line Arguments ##
+## Example Usage ##
+
+### 1. Basic Usage ###
+
+Sort a single file.
+
+`MassiveSort merge -i c:\data\file.txt -o c:\data\file.sorted.txt`
+
+### 2. Merge Files ###
+
+Sort and merge several files. You simply keep adding files you'd like to sort to the `-i` option.
+
+`MassiveSort merge -i c:\data\file.txt c:\data\another_file.txt -o c:\data\two_files.sorted.txt`
+
+### 3. Merge Whole Folders ###
+
+This recursively loads all files from a folder.
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt`
+
+### 4. Use A Temp Folder ###
+
+By default, the %TEMP% environment variable is used to store temporary data when sorting. You may choose to use a different folder if you have another physical disk available (for performance reasons) or simply because %TEMP% does not have enough space available.
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt -t x:\mergeTemp` 
+
+### 5. Increase Sort Memory ###
+
+Up to 64MB of files are sorted in one go, by default. Increasing the amount of data sorted in one go will improve performance if you have enough physical RAM available. Note that this option refers to the maximum size of files sorted in one chunk; about 4x this amount of RAM is actually required for the sort process.
+
+You can use shortcuts for the size such as KB, MB or GB. Although the allowed range is 1MB - 1GB.
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --max-sort-size 128MB` 
+
+### 6. Decrease Sort Memory ###
+
+Up to 64MB of files are sorted in one go, by default. If you are running short of physical RAM, you can decrease the amount of data sorted in one go, at the cost of performance. Note that this option refers to the maximum size of files sorted in one chunk; about 4x this amount of RAM is actually required for the sort process.
+
+You can use shortcuts for the size such as KB, MB or GB. Although the allowed range is 1MB - 1GB.
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --max-sort-size 32MB` 
+
+### 7. Set Workers During Split Phase ###
+
+By default, there will be the same number of workers as your have physical CPUs (hyper-threaded / virtual CPUs are not counted). Split performance is dominated by IO, so if you have slow disks you may reduce this. Alternately, if your CPU is maxed out during the split phase (and you have crazy fast SSDs), you may wish to increase this.
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --split-workers 2` 
+
+### 8. Set Workers During Sort Phase ###
+
+By default, there will be the same number of workers as your have physical CPUs (hyper-threaded / virtual CPUs are not counted). The main reason to reduce the number of sort workers is to reduce physical memory use. You may get some benefit increasing this to use hyper-threaded / virtual CPUs, but it is unlikely to be substantial.
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --sort-workers 2` 
+
+
+
+## Command Line Reference ##
 
 All command line options are listed below.
 
@@ -109,7 +165,7 @@ All command line options are listed below.
 * `--whitespace` - Changes made to whitespace when processing. *WARNING*: this can make destructive changes to your inputs
     * `NoChange`: no changes to whitespace (default)
     * `Trim`: removes leading and trailing whitespace
-	* `Strip`: removes all whitespace
+    * `Strip`: removes all whitespace
 * `--whitespace-chars` - Byte(s) considered whitespace
     * Default: 0x09, 0x0b, 0x20
 	
@@ -130,7 +186,7 @@ All command line options are listed below.
 * `--sort-workers` - Number of worker threads used when sorting files
     * Major contributor to memory usage, decrease this is you are running short of physical ram
     * Default: number of physical cores in your PC
-* `--io-workers` - Number of worker threads for IO intensive operations
+* `--io-workers` - Number of worker threads for IO intensive operations (eg: creating / flushing files)
     * Default: 8 workers
 	* This has minimal memory impact, SSD users may wish to increase this to 32
 
