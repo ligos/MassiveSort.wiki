@@ -149,6 +149,8 @@ Lines with bytes outside the usual ascii printable range (less than 0x20 and gre
 
 Note that MassiveSort itself does not depend on any special characters other than carriage return and line feed (0x0a and 0x0d). It does not attempt to interpret lines as any particular string or encoding, simply deals with them as sequences of bytes.
 
+Waffle's original request in hashcat was used as the basis of the implementation: https://hashcat.net/trac/ticket/148
+
 `MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --convert-to-dollar-hex` 
 
 
