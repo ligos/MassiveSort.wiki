@@ -137,6 +137,20 @@ By default, there will be the same number of workers as your have physical CPUs 
 
 `MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --sort-workers 2` 
 
+### 9. List Duplicates ###
+
+A list of duplicate liens will be created in a file ending in *.duplicates*, along side your final output file. `c:\data\all_files.sorted.txt.duplicates` in this example. Note that duplicates are only listed once (that is, the duplicates file is itself de-duplicated).
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --save-duplicates` 
+
+### 10. Convert to $HEX[] ###
+
+Lines with bytes outside the usual ascii printable range (less than 0x20 and greater then 0x7e) can be converted to a hex format, in line with what many other utilities can process. This requires re-writing some lines, so incurs a small performance hit. Lines with only printable bytes are unchanged.
+
+Note that MassiveSort itself does not depend on any special characters other than carriage return and line feed (0x0a and 0x0d). It does not attempt to interpret lines as any particular string or encoding, simply deals with them as sequences of bytes.
+
+`MassiveSort merge -i c:\data -o c:\data\all_files.sorted.txt --convert-to-dollar-hex` 
+
 
 
 ## Command Line Reference ##
