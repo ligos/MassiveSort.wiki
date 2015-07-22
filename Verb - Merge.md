@@ -47,7 +47,7 @@ MassiveSort is designed to be fast. How fast?
 
 22GB of files can be merged and sorted in **5.5 minutes** on high end hardware! Or **half an hour** on a more modest machine. More benchmarks are below.
 
-![Procexp graph - annotated.PNG](https://bitbucket.org/repo/A99zxk/images/653096451-Procexp%20graph%20-%20annotated.PNG)
+![Procexp graph - annotated small.png](https://bitbucket.org/repo/A99zxk/images/4102239002-Procexp%20graph%20-%20annotated%20small.png)
 
 Yes, that really is 26GB of allocated memory and 2G bytes of IO (probably mostly from disk cache)! You can't see from the graph, but its a 16 core machine as well.
 
