@@ -186,7 +186,10 @@ All command line options are listed below.
     * Default: 0x09, 0x0b, 0x20
 	
 ### Sorting Options ###
-	
+
+* `-s` `--sort-by` - Order to sort lines in
+    * `Dictionary`: natural dictionary order (default) - eg: a, aa, ab, abc, b, bb
+    * `Length`: length first, then dictionary order - eg: a, b, aa, ab, bb, abc
 * `--max-sort-size` - Largest chunk of files to sort as a group
     * Default: 64MB
 	* This is the major contributor to memory usage, decrease this if you are running short of physical ram
